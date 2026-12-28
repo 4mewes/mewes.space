@@ -4,9 +4,10 @@
   if (window.__PIGEON_WEBRING_LOADED__) return;
   window.__PIGEON_WEBRING_LOADED__ = true;
 
+  var INITIAL_DELAY_OFFSET_MS = 5000;
   var existingApi = window.PigeonWebring || {};
-  var existingConfig = existingApi.config || window.PigeonWebringConfig || {};
   var currentScript = document.currentScript;
+  var existingConfig = assign({}, existingApi.config || window.PigeonWebringConfig, readScriptConfig(currentScript));
   var scriptUrl = currentScript && currentScript.src ? currentScript.src : "";
   var baseUrl = scriptUrl ? new URL(".", scriptUrl).href : new URL(".", window.location.href).href;
 
@@ -58,6 +59,7 @@
     infoIcon: "app-icon-image.png",
     infoLabel: "Web Pigeons",
     infoText: "this page is inhabited by pigeons",
+    infoPosition: "bottom-right",
     showInfoLink: true,
     linkPrefix: "",
     linkTarget: "_blank",
@@ -153,6 +155,31 @@
       }
     }
     return target;
+  }
+
+  function readScriptConfig(script) {
+    var options = {};
+    if (!script || typeof script.getAttribute !== "function") return options;
+
+    var delay = script.getAttribute("intitial-delay-ms");
+    if (typeof delay === "string" && /^\s*\d+\s*$/.test(delay)) {
+      var baseDelay = Number(delay);
+      var maxDelay = baseDelay + INITIAL_DELAY_OFFSET_MS;
+      if (maxDelay <= 2147483647) {
+        options.initialDelayMs = baseDelay;
+        options.initialDelayMinMs = baseDelay;
+        options.initialDelayMaxMs = maxDelay;
+      }
+    }
+
+    var position = script.getAttribute("position");
+    if (typeof position === "string") {
+      position = position.trim();
+      if (["bottom-right", "bottom-left", "top-right", "top-left"].indexOf(position) !== -1) {
+        options.infoPosition = position;
+      }
+    }
+    return options;
   }
 
   function resolveUrl(path) {
@@ -390,6 +417,9 @@
     var icon = document.createElement("img");
 
     menu.className = "pigeon-webring-info";
+    if (["top-left", "top-right", "bottom-left"].indexOf(config.infoPosition) !== -1) {
+      menu.className += " pigeon-webring-info--" + config.infoPosition;
+    }
     menu.setAttribute("data-pigeon-webring-info", "true");
 
     text.className = "pigeon-webring-info__text";

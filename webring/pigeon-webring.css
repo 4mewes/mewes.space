@@ -20,6 +20,18 @@
   user-select: none;
 }
 
+.pigeon-webring-info--top-left,
+.pigeon-webring-info--top-right {
+  top: 0;
+  bottom: auto;
+}
+
+.pigeon-webring-info--top-left,
+.pigeon-webring-info--bottom-left {
+  left: 0;
+  right: auto;
+}
+
 .pigeon-webring-info__button {
   display: inline-grid;
   place-items: center;
