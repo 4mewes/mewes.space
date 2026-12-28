@@ -1,4 +1,5 @@
 gif/
 media/distance/
 /media/posters/raw/*.png
+/media/index-jpg/gpt.jpg
 .DS_Store
